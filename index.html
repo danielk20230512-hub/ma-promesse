@@ -2,11 +2,11 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8"/>
-<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1"/>
 <title>💍 Pour Rebecca — ma promesse</title>
 <style>
   :root{--gold:#facc15}
-  *{box-sizing:border-box;margin:0;padding:0}
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
   html,body{
     height:100%;
     font-family:'Poppins',system-ui,-apple-system,Segoe UI,Roboto,Arial;
@@ -14,7 +14,7 @@
     color:#fff; overflow:hidden;
   }
 
-  /* ---------- SLIDESHOW (portrait centré + ken burns) ---------- */
+  /* ---------- SLIDESHOW (portrait centré, net) ---------- */
   .stage{position:fixed;inset:0;display:grid;place-items:center;z-index:1}
   .wrap{
     position:relative;
@@ -26,71 +26,57 @@
   }
   .slide{
     position:absolute; inset:0; width:100%; height:100%;
-    object-fit:contain;            /* montre toute la photo */
-    object-position:center;        /* centre le visage */
-    opacity:0; transition:opacity 900ms ease;
-    /* pas de flou → photos nettes */
-    filter:none;
+    object-fit:contain; object-position:center;
+    opacity:0; transition:opacity 700ms ease;
+    filter:none; /* photos claires, pas de flou */
   }
   .slide.show{
     opacity:1;
     animation:ken var(--kenDur,9s) ease-in-out both; /* zoom doux */
   }
-  @keyframes ken{
-    0%{transform:scale(1)}
-    50%{transform:scale(1.04)}
-    100%{transform:scale(1.02)}
-  }
+  @keyframes ken{0%{transform:scale(1)}50%{transform:scale(1.04)}100%{transform:scale(1.02)}}
   .caption{
     position:absolute; left:0; right:0; bottom:22px;
     padding:8px 12px; text-align:center; font-size:14px;
     background:linear-gradient(180deg,transparent,rgba(0,0,0,.45));
   }
 
-  /* ---------- BAGUE (PNG) + ÉCLAT + LABEL ---------- */
+  /* ---------- BAGUE + ÉCLAT + LABEL ---------- */
   .ring-wrap{
     position:fixed; left:50%; top:50%; transform:translate(-50%,-50%);
     z-index:3; text-align:center; cursor:pointer;
   }
   .ring{
-    width:min(28vmin,220px); height:auto;
+    width:min(28vmin,220px); height:auto; display:block; margin:0 auto;
     filter:drop-shadow(0 14px 30px rgba(0,0,0,.55));
-    animation:spin 14s linear infinite, float 4s ease-in-out infinite;
-    will-change:transform, filter;
-    display:block; margin:0 auto;
+    animation:spin 14s linear infinite, float 4s ease-in-out infinite; will-change:transform,filter;
+    pointer-events:none; /* le clic se fait sur le wrapper */
   }
   @keyframes spin{to{transform:rotate(360deg)}}
   @keyframes float{0%,100%{transform:translateY(-6px)}50%{transform:translateY(6px)}}
-
-  /* halo pulsatil (éclat) */
   .ring-wrap::before{
     content:""; position:absolute; left:50%; top:50%; transform:translate(-50%,-50%);
     width:160%; height:160%; border-radius:50%;
-    pointer-events:none;
     background:radial-gradient(circle, rgba(255,255,255,.65) 0%, rgba(255,255,255,.3) 22%, rgba(255,255,255,0) 60%);
-    mix-blend-mode:screen; opacity:.06; filter:blur(10px);
+    mix-blend-mode:screen; opacity:.08; filter:blur(10px);
     animation:pulse 2.8s ease-in-out infinite;
+    pointer-events:none;
   }
-  @keyframes pulse{0%,100%{opacity:.06; transform:translate(-50%,-50%) scale(1)}50%{opacity:.22; transform:translate(-50%,-50%) scale(1.06)}}
-
+  @keyframes pulse{0%,100%{opacity:.08; transform:translate(-50%,-50%) scale(1)}50%{opacity:.22; transform:translate(-50%,-50%) scale(1.06)}}
   .ring-label{
-    margin-top:8px;
-    display:inline-block;
-    background:rgba(0,0,0,.55);
-    border:1px solid rgba(255,255,255,.25);
-    color:var(--gold);
-    font-weight:800; font-size:14px;
-    padding:6px 12px; border-radius:12px;
-    text-shadow:0 2px 8px rgba(0,0,0,.4);
+    margin-top:8px; display:inline-block;
+    background:rgba(0,0,0,.55); border:1px solid rgba(255,255,255,.25);
+    color:var(--gold); font-weight:800; font-size:14px;
+    padding:6px 12px; border-radius:12px; text-shadow:0 2px 8px rgba(0,0,0,.4);
     user-select:none;
   }
 
-  /* ---------- AFFICHE (image, fond flou) ---------- */
+  /* ---------- AFFICHE (image, fond flou léger) ---------- */
   .poster{
     position:fixed; inset:0; display:flex; align-items:center; justify-content:center;
     z-index:5; background:rgba(0,0,0,.45);
     backdrop-filter:blur(8px) brightness(.9); -webkit-backdrop-filter:blur(8px) brightness(.9);
-    opacity:0; pointer-events:none; transition:opacity .35s ease;
+    opacity:0; pointer-events:none; transition:opacity .3s ease;
   }
   .poster.show{opacity:1; pointer-events:auto}
   .card{
@@ -102,29 +88,30 @@
   .card img{max-width:min(74vw,660px); height:auto; border-radius:12px; margin:auto}
   .close{margin-top:12px; background:#111; color:#fff; border:0; padding:10px 14px; border-radius:12px; cursor:pointer}
 
-  /* ---------- CONFETTIS + CONTROLS + AUDIO-GATE ---------- */
+  /* ---------- CONFETTIS + CONTROLS + SON ---------- */
   canvas#confetti{position:fixed; inset:0; z-index:4; pointer-events:none}
   .controls{position:fixed; right:14px; bottom:14px; display:flex; gap:8px; z-index:6; align-items:center}
   .btn{background:rgba(255,255,255,.15); border:1px solid rgba(255,255,255,.25); color:#fff; padding:10px 14px; border-radius:14px; font-weight:600; cursor:pointer}
   .vol{appearance:none; width:120px; height:6px; border-radius:999px; background:rgba(255,255,255,.25); outline:none}
   .vol::-webkit-slider-thumb{appearance:none; width:14px; height:14px; border-radius:50%; background:#fff; cursor:pointer; box-shadow:0 0 0 2px rgba(0,0,0,.2)}
-  .gate{position:fixed; inset:0; display:flex; align-items:center; justify-content:center; background:rgba(0,0,0,.45); z-index:8}
-  .gate button{background:#16a34a; color:#fff; border:0; padding:12px 18px; border-radius:14px; font-weight:800; box-shadow:0 10px 30px rgba(0,0,0,.4); cursor:pointer}
-  .toast{position:fixed; left:50%; top:16px; transform:translateX(-50%); background:rgba(0,0,0,.65); padding:10px 14px; border-radius:12px; z-index:7; font-size:14px; display:none}
+
+  /* Bouton “Activer le son” (ne bloque pas l’écran) */
+  .sound-btn{
+    position:fixed; left:50%; bottom:14px; transform:translateX(-50%);
+    background:#16a34a; color:#fff; border:0; padding:10px 16px; border-radius:14px; font-weight:800;
+    box-shadow:0 10px 30px rgba(0,0,0,.35); cursor:pointer; z-index:7;
+  }
+  .hidden{display:none !important}
 </style>
 </head>
 <body>
 
-<!-- 🎶 MUSIQUE : plusieurs noms gérés -->
+<!-- 🎶 MUSIQUE (plusieurs noms gérés) -->
 <audio id="bg" preload="auto" loop>
   <source src="you-are-the-reason.mp3" type="audio/mpeg">
   <source src="you are the reason.mp3" type="audio/mpeg">
   <source src="You Are The Reason.mp3" type="audio/mpeg">
 </audio>
-
-<!-- Portail son (si autoplay bloqué) -->
-<div class="gate" id="gate"><button id="enableSound">Activer le son 🎵</button></div>
-<div class="toast" id="toast">Si tu n’entends rien, clique “Rejouer” ou “Activer le son”.</div>
 
 <!-- SLIDESHOW -->
 <div class="stage">
@@ -141,7 +128,7 @@
   <div class="ring-label">Clique pour lire ma promesse 💌</div>
 </div>
 
-<!-- 💌 AFFICHE (image) -->
+<!-- 💌 AFFICHE -->
 <div class="poster" id="poster">
   <div class="card">
     <img src="affiche.jpg" alt="Affiche">
@@ -152,17 +139,18 @@
 <!-- CONFETTIS -->
 <canvas id="confetti"></canvas>
 
-<!-- BOUTONS -->
+<!-- Boutons -->
 <div class="controls">
   <button class="btn" id="replay">Rejouer 🎵</button>
   <button class="btn" id="mute">Mute 🔈</button>
   <input class="vol" id="volume" type="range" min="0" max="1" step="0.01" value="1" title="Volume">
 </div>
+<button class="sound-btn" id="enableSound">Activer le son 🎵</button>
 
 <script>
 /* ====== PARAMÈTRES ====== */
-const SLIDE_MS       = 3800; // plus rapide
-const KEN_BURNS_SEC  = 9;    // vitesse du zoom
+const SLIDE_MS      = 3500; // plus rapide sur iOS
+const KEN_BURNS_SEC = 8;    // vitesse du zoom
 
 /* ====== LISTE PHOTOS ====== */
 const FILES = [
@@ -200,29 +188,34 @@ const poster=document.getElementById('poster');
 document.getElementById('ringWrap').addEventListener('click', ()=>{
   poster.classList.add('show');
   confettiBurst();
-  startAudio(); // on lance la musique si pas démarrée
+  ensureAudio(); // démarre le son si pas déjà
 });
 document.getElementById('closePoster').addEventListener('click', ()=>poster.classList.remove('show'));
 
-/* ====== AUDIO ROBUSTE ====== */
+/* ====== AUDIO ROBUSTE (iOS) ====== */
 const bg=document.getElementById('bg');
-const gate=document.getElementById('gate');
-const enableSound=document.getElementById('enableSound');
-const toast=document.getElementById('toast');
+const enableSoundBtn=document.getElementById('enableSound');
 bg.volume=1;
 
-async function startAudio(){
+let audioStarted=false;
+async function ensureAudio(){
+  if(audioStarted) return;
   try{
     await bg.play();
-    gate.style.display='none';
+    audioStarted=true;
+    enableSoundBtn.classList.add('hidden');
   }catch(e){
-    toast.style.display='block';
+    // Si ça échoue, le bouton reste visible
   }
 }
-enableSound.addEventListener('click', startAudio);
+// 1) bouton dédié
+enableSoundBtn.addEventListener('click', ensureAudio);
+// 2) premier tap/clic n'importe où (iOS-friendly)
+document.addEventListener('touchstart', ensureAudio, {once:true, passive:true});
+document.addEventListener('click', ensureAudio, {once:true});
 
-/* boutons */
-document.getElementById('replay').onclick=()=>{ bg.currentTime=0; startAudio(); confettiBurst(); };
+/* Boutons */
+document.getElementById('replay').onclick=()=>{ bg.currentTime=0; ensureAudio(); confettiBurst(); };
 document.getElementById('mute').onclick=(e)=>{ bg.muted=!bg.muted; e.target.textContent=bg.muted?'Unmute 🔇':'Mute 🔈'; };
 document.getElementById('volume').oninput=(e)=>{ bg.volume=parseFloat(e.target.value); };
 
