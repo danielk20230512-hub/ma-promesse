@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>💍 Pour Rebecca — ma promesse</title>
+<style>
+  :root{--gold:#facc15}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{
+    height:100%;
+    font-family:'Poppins',system-ui,-apple-system,Segoe UI,Roboto,Arial;
+    background:linear-gradient(145deg,#0f172a,#1e3a8a);
+    color:#fff; overflow:hidden;
+  }
+
+  /* ---------- SLIDESHOW (portrait centré + ken burns) ---------- */
+  .stage{position:fixed;inset:0;display:grid;place-items:center;z-index:1}
+  .wrap{
+    position:relative;
+    width:min(96vw,1100px);
+    height:min(96vh,720px);
+    border-radius:18px; overflow:hidden;
+    box-shadow:0 20px 60px rgba(0,0,0,.55);
+    background:#000;
+  }
+  .slide{
+    position:absolute; inset:0; width:100%; height:100%;
+    object-fit:contain;            /* montre toute la photo */
+    object-position:center;        /* centre le visage */
+    opacity:0; transition:opacity 900ms ease;
+    /* pas de flou → photos nettes */
+    filter:none;
+  }
+  .slide.show{
+    opacity:1;
+    animation:ken var(--kenDur,9s) ease-in-out both; /* zoom doux */
+  }
+  @keyframes ken{
+    0%{transform:scale(1)}
+    50%{transform:scale(1.04)}
+    100%{transform:scale(1.02)}
+  }
+  .caption{
+    position:absolute; left:0; right:0; bottom:22px;
+    padding:8px 12px; text-align:center; font-size:14px;
+    background:linear-gradient(180deg,transparent,rgba(0,0,0,.45));
+  }
+
+  /* ---------- BAGUE (PNG) + ÉCLAT + LABEL ---------- */
+  .ring-wrap{
+    position:fixed; left:50%; top:50%; transform:translate(-50%,-50%);
+    z-index:3; text-align:center; cursor:pointer;
+  }
+  .ring{
+    width:min(28vmin,220px); height:auto;
+    filter:drop-shadow(0 14px 30px rgba(0,0,0,.55));
+    animation:spin 14s linear infinite, float 4s ease-in-out infinite;
+    will-change:transform, filter;
+    display:block; margin:0 auto;
+  }
+  @keyframes spin{to{transform:rotate(360deg)}}
+  @keyframes float{0%,100%{transform:translateY(-6px)}50%{transform:translateY(6px)}}
+
+  /* halo pulsatil (éclat) */
+  .ring-wrap::before{
+    content:""; position:absolute; left:50%; top:50%; transform:translate(-50%,-50%);
+    width:160%; height:160%; border-radius:50%;
+    pointer-events:none;
+    background:radial-gradient(circle, rgba(255,255,255,.65) 0%, rgba(255,255,255,.3) 22%, rgba(255,255,255,0) 60%);
+    mix-blend-mode:screen; opacity:.06; filter:blur(10px);
+    animation:pulse 2.8s ease-in-out infinite;
+  }
+  @keyframes pulse{0%,100%{opacity:.06; transform:translate(-50%,-50%) scale(1)}50%{opacity:.22; transform:translate(-50%,-50%) scale(1.06)}}
+
+  .ring-label{
+    margin-top:8px;
+    display:inline-block;
+    background:rgba(0,0,0,.55);
+    border:1px solid rgba(255,255,255,.25);
+    color:var(--gold);
+    font-weight:800; font-size:14px;
+    padding:6px 12px; border-radius:12px;
+    text-shadow:0 2px 8px rgba(0,0,0,.4);
+    user-select:none;
+  }
+
+  /* ---------- AFFICHE (image, fond flou) ---------- */
+  .poster{
+    position:fixed; inset:0; display:flex; align-items:center; justify-content:center;
+    z-index:5; background:rgba(0,0,0,.45);
+    backdrop-filter:blur(8px) brightness(.9); -webkit-backdrop-filter:blur(8px) brightness(.9);
+    opacity:0; pointer-events:none; transition:opacity .35s ease;
+  }
+  .poster.show{opacity:1; pointer-events:auto}
+  .card{
+    max-width:min(80vw,720px); max-height:86vh; overflow:auto;
+    background:#fff; color:#4b3b36; border-radius:16px;
+    box-shadow:0 20px 60px rgba(0,0,0,.6);
+    padding:16px; text-align:center; display:flex; flex-direction:column; align-items:center;
+  }
+  .card img{max-width:min(74vw,660px); height:auto; border-radius:12px; margin:auto}
+  .close{margin-top:12px; background:#111; color:#fff; border:0; padding:10px 14px; border-radius:12px; cursor:pointer}
+
+  /* ---------- CONFETTIS + CONTROLS + AUDIO-GATE ---------- */
+  canvas#confetti{position:fixed; inset:0; z-index:4; pointer-events:none}
+  .controls{position:fixed; right:14px; bottom:14px; display:flex; gap:8px; z-index:6; align-items:center}
+  .btn{background:rgba(255,255,255,.15); border:1px solid rgba(255,255,255,.25); color:#fff; padding:10px 14px; border-radius:14px; font-weight:600; cursor:pointer}
+  .vol{appearance:none; width:120px; height:6px; border-radius:999px; background:rgba(255,255,255,.25); outline:none}
+  .vol::-webkit-slider-thumb{appearance:none; width:14px; height:14px; border-radius:50%; background:#fff; cursor:pointer; box-shadow:0 0 0 2px rgba(0,0,0,.2)}
+  .gate{position:fixed; inset:0; display:flex; align-items:center; justify-content:center; background:rgba(0,0,0,.45); z-index:8}
+  .gate button{background:#16a34a; color:#fff; border:0; padding:12px 18px; border-radius:14px; font-weight:800; box-shadow:0 10px 30px rgba(0,0,0,.4); cursor:pointer}
+  .toast{position:fixed; left:50%; top:16px; transform:translateX(-50%); background:rgba(0,0,0,.65); padding:10px 14px; border-radius:12px; z-index:7; font-size:14px; display:none}
+</style>
+</head>
+<body>
+
+<!-- 🎶 MUSIQUE : plusieurs noms gérés -->
+<audio id="bg" preload="auto" loop>
+  <source src="you-are-the-reason.mp3" type="audio/mpeg">
+  <source src="you are the reason.mp3" type="audio/mpeg">
+  <source src="You Are The Reason.mp3" type="audio/mpeg">
+</audio>
+
+<!-- Portail son (si autoplay bloqué) -->
+<div class="gate" id="gate"><button id="enableSound">Activer le son 🎵</button></div>
+<div class="toast" id="toast">Si tu n’entends rien, clique “Rejouer” ou “Activer le son”.</div>
+
+<!-- SLIDESHOW -->
+<div class="stage">
+  <div class="wrap" id="wrap">
+    <img id="sA" class="slide" alt="">
+    <img id="sB" class="slide" alt="">
+    <div class="caption" id="cap"></div>
+  </div>
+</div>
+
+<!-- 💍 BAGUE + label -->
+<div class="ring-wrap" id="ringWrap">
+  <img src="bague.png" alt="Bague de promesse" class="ring" id="ring" onerror="this.onerror=null; this.src='bague.jpg';"/>
+  <div class="ring-label">Clique pour lire ma promesse 💌</div>
+</div>
+
+<!-- 💌 AFFICHE (image) -->
+<div class="poster" id="poster">
+  <div class="card">
+    <img src="affiche.jpg" alt="Affiche">
+    <button class="close" id="closePoster">Fermer</button>
+  </div>
+</div>
+
+<!-- CONFETTIS -->
+<canvas id="confetti"></canvas>
+
+<!-- BOUTONS -->
+<div class="controls">
+  <button class="btn" id="replay">Rejouer 🎵</button>
+  <button class="btn" id="mute">Mute 🔈</button>
+  <input class="vol" id="volume" type="range" min="0" max="1" step="0.01" value="1" title="Volume">
+</div>
+
+<script>
+/* ====== PARAMÈTRES ====== */
+const SLIDE_MS       = 3800; // plus rapide
+const KEN_BURNS_SEC  = 9;    // vitesse du zoom
+
+/* ====== LISTE PHOTOS ====== */
+const FILES = [
+  {src:'rebecca1.jpg', cap:'Mon rayon de soleil ☀️'},
+  {src:'rebecca2.jpg', cap:'Beauté naturelle ✨'},
+  {src:'rebecca3.jpg', cap:'Toujours stylée 💅'},
+  {src:'rebecca4.jpg', cap:'Chaque sourire, un cadeau 🎁'},
+  {src:'rebecca5.jpg', cap:'Tes yeux, mon horizon 🌅'},
+  {src:'couple.jpg',   cap:'Toi & moi, pour la vie ❤️'}
+].filter(x => !!x.src);
+
+/* ====== SLIDESHOW ====== */
+const sA=document.getElementById('sA'), sB=document.getElementById('sB'), cap=document.getElementById('cap');
+let idx=0, useA=true, timer=null;
+
+function setImg(el,it){ el.src=it.src; el.alt=''; }
+function show(i){
+  const it=FILES[i], front=useA?sA:sB, back=useA?sB:sA;
+  setImg(back,it);
+  back.style.setProperty('--kenDur', `${KEN_BURNS_SEC}s`);
+  back.classList.add('show'); front.classList.remove('show');
+  cap.textContent = it.cap || '';
+  useA=!useA;
+}
+function startSlides(){
+  if(!FILES.length) return;
+  setImg(sA, FILES[0]); sA.style.setProperty('--kenDur', `${KEN_BURNS_SEC}s`);
+  sA.classList.add('show'); cap.textContent = FILES[0].cap || '';
+  timer = setInterval(()=>{ idx=(idx+1)%FILES.length; show(idx); }, SLIDE_MS);
+}
+startSlides();
+
+/* ====== BAGUE → affiche immédiate ====== */
+const poster=document.getElementById('poster');
+document.getElementById('ringWrap').addEventListener('click', ()=>{
+  poster.classList.add('show');
+  confettiBurst();
+  startAudio(); // on lance la musique si pas démarrée
+});
+document.getElementById('closePoster').addEventListener('click', ()=>poster.classList.remove('show'));
+
+/* ====== AUDIO ROBUSTE ====== */
+const bg=document.getElementById('bg');
+const gate=document.getElementById('gate');
+const enableSound=document.getElementById('enableSound');
+const toast=document.getElementById('toast');
+bg.volume=1;
+
+async function startAudio(){
+  try{
+    await bg.play();
+    gate.style.display='none';
+  }catch(e){
+    toast.style.display='block';
+  }
+}
+enableSound.addEventListener('click', startAudio);
+
+/* boutons */
+document.getElementById('replay').onclick=()=>{ bg.currentTime=0; startAudio(); confettiBurst(); };
+document.getElementById('mute').onclick=(e)=>{ bg.muted=!bg.muted; e.target.textContent=bg.muted?'Unmute 🔇':'Mute 🔈'; };
+document.getElementById('volume').oninput=(e)=>{ bg.volume=parseFloat(e.target.value); };
+
+/* ====== CONFETTIS ====== */
+const cvs=document.getElementById('confetti'), ctx=cvs.getContext('2d'); let conf=[];
+function resize(){cvs.width=innerWidth; cvs.height=innerHeight;} resize(); addEventListener('resize',resize);
+function confettiBurst(x=innerWidth/2,y=innerHeight/2){
+  for(let i=0;i<160;i++){
+    conf.push({x,y,vx:(Math.random()*2-1)*6,vy:-(2+Math.random()*6),g:.12+Math.random()*.08,s:6+Math.random()*6,a:1,h:Math.floor(Math.random()*360)});
+  }
+}
+(function loop(){
+  ctx.clearRect(0,0,cvs.width,cvs.height);
+  conf.forEach(p=>{
+    p.vy+=p.g; p.x+=p.vx; p.y+=p.vy; p.a-=.007;
+    ctx.globalAlpha=Math.max(0,p.a); ctx.fillStyle=`hsl(${p.h} 90% 60%)`;
+    ctx.fillRect(p.x,p.y,p.s,p.s*.6);
+  });
+  conf=conf.filter(p=>p.a>0&&p.y<cvs.height+40);
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
